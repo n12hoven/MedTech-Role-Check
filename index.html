@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The MedTech Role Check</title>
+<meta name="description" content="Discover what role you are actually playing in your medtech startup — and what your organization still needs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0c1222;--surface:#15202f;--surface2:#1b2940;--border:#263550;--text:#e2e8f0;--muted:#7e91a8;--accent:#e5a030;--accent-h:#cf8f20;--accent-bg:rgba(229,160,48,0.07);--accent-b:rgba(229,160,48,0.35);--red:#ef6060;--red-bg:rgba(239,96,96,0.08);--red-b:rgba(239,96,96,0.3);--green:#4ade80;--green-bg:rgba(74,222,128,0.08);--green-b:rgba(74,222,128,0.3)}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 80px;min-height:100vh}
+.progress{display:flex;gap:6px;margin-bottom:32px}
+.dot{height:4px;flex:1;border-radius:2px;background:var(--border);transition:background .3s}
+.dot.active{background:var(--accent)}
+h1{font-size:28px;font-weight:800;line-height:1.2;margin-bottom:8px;letter-spacing:-.5px}
+h2{font-size:20px;font-weight:700;margin-bottom:6px;letter-spacing:-.3px}
+h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.sub{color:var(--muted);font-size:15px;line-height:1.5;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+@media(max-width:580px){.grid{grid-template-columns:1fr}}
+.card{padding:12px 14px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-size:14px;line-height:1.45;transition:all .15s;user-select:none}
+.card:hover{background:var(--surface2);border-color:#334466}
+.card.on{border-color:var(--accent-b);background:var(--accent-bg)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--accent-b);background:var(--accent-bg);font-size:14px;margin-bottom:6px;width:100%}
+.pill .num{background:var(--accent);color:#000;font-weight:700;font-size:12px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pill .x{margin-left:auto;cursor:pointer;color:var(--muted);font-size:16px;padding:0 4px;flex-shrink:0}
+.pill .x:hover{color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:all .15s;background:var(--accent);color:#0c1222;font-family:inherit}
+.btn:hover{background:var(--accent-h)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn.ghost:hover{border-color:var(--muted);color:var(--text)}
+.bar{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.count{color:var(--muted);font-size:13px;margin-bottom:16px}
+.need-card{padding:14px 16px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);cursor:pointer;transition:all .15s;margin-bottom:8px}
+.need-card:hover{background:var(--surface2)}
+.need-card.on{border-color:var(--accent-b);background:var(--accent-bg)}
+.need-card .label{font-weight:600;font-size:15px;margin-bottom:2px}
+.need-card .desc{color:var(--muted);font-size:13px}
+.result-section{margin-bottom:32px}
+.result-section .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:4px 10px;border-radius:4px;margin-bottom:12px}
+.tag.primary{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-b)}
+.tag.secondary{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.tag.gap{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)}
+.tag.covered{background:var(--green-bg);color:var(--green);border:1px solid var(--green-b)}
+.role-card{padding:16px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);margin-bottom:10px}
+.role-card .name{font-weight:700;font-size:16px;margin-bottom:2px}
+.role-card .rdesc{color:var(--muted);font-size:13px;line-height:1.5}
+.role-card .tasks{margin-top:10px}
+.role-card .task-item{font-size:13px;padding:4px 0;color:var(--text);display:flex;gap:8px}
+.role-card .task-item::before{content:"\2192";color:var(--accent);flex-shrink:0}
+.role-card.gap-card{border-color:var(--red-b)}
+.expand-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:13px;font-weight:600;padding:6px 12px;cursor:pointer;font-family:inherit;transition:all .15s}
+.expand-btn:hover{border-color:var(--muted);color:var(--text)}
+.expand-btn .arrow{transition:transform .2s;display:inline-block}
+.expand-btn .arrow.open{transform:rotate(90deg)}
+.priority-list{margin-top:12px;padding:12px 14px;background:var(--surface2);border-radius:6px}
+.priority-item{font-size:13px;padding:5px 0;color:var(--text);display:flex;gap:10px;line-height:1.45;border-bottom:1px solid rgba(38,53,80,0.5)}
+.priority-item:last-child{border-bottom:none}
+.priority-item .pnum{color:var(--accent);font-weight:700;font-size:12px;flex-shrink:0;width:20px;text-align:right;padding-top:1px}
+.need-result{padding:14px 16px;border-radius:8px;background:var(--surface);margin-bottom:8px;border:1.5px solid var(--border)}
+.need-result .nlabel{font-weight:600;font-size:15px;margin-bottom:6px}
+.need-result .nroles{font-size:13px}
+.context-box{padding:16px;border-radius:8px;background:var(--surface2);border:1.5px solid var(--border);font-size:14px;line-height:1.55;color:var(--muted);margin-bottom:24px}
+.size-grid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.size-btn{padding:10px 20px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:15px;font-weight:600;transition:all .15s;font-family:inherit}
+.size-btn:hover{border-color:#334466;background:var(--surface2)}
+.size-btn.on{border-color:var(--accent-b);background:var(--accent-bg);color:var(--accent)}
+.divider{height:1px;background:var(--border);margin:28px 0}
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+const ROLES = {
+  ceo: ["CEO", "Chief Executive Officer", "Owns company vision, strategy, and ultimate accountability. Sets direction, secures capital, builds the executive team, and represents the company to investors, partners, and regulators."],
+  cto: ["CTO", "Chief Technology Officer", "Owns technology vision, architecture, and the engineering organization. Makes foundational technical decisions and ensures the product can be built, scaled, and maintained in a regulated environment."],
+  vp_ra: ["VP Regulatory", "VP Regulatory Affairs", "Owns the regulatory strategy, submissions, and pathway to market. Without this function, commercialization is impossible. Often the first specialized hire in medtech."],
+  cpo: ["CPO", "Chief Product Officer", "Owns product vision, strategy, and roadmap. Holds the complete picture of what the product is, who it serves, and why \u2014 across engineering, clinical, regulatory, and commercial perspectives."],
+  cmedo: ["CMedO", "Chief Medical Officer (Clinical)", "Owns clinical credibility, patient safety, evidence strategy, and clinical community engagement. Ensures the product is trusted by the healthcare professionals who will adopt it. Often fractional first."],
+  cscio: ["CSciO", "Chief Scientific Officer", "Owns scientific strategy, R&D direction, and the integrity of the company's underlying science. Most relevant when novel algorithms, methodologies, or research insights are the core differentiator."],
+  cfo: ["CFO", "Chief Financial Officer", "Owns financial health, capital strategy, and fiscal stewardship. Manages cash runway, builds the financial model, and ties financial planning to regulatory and certification milestones."],
+  cro: ["CRO", "Chief Revenue Officer", "Owns the entire revenue lifecycle \u2014 GTM strategy, pipeline, pricing, and the commercial team. Builds and scales the engine that turns product value into sustainable revenue."],
+  coo: ["COO", "Chief Operating Officer", "Owns day-to-day operations and execution of strategy. Builds repeatable processes, manages cross-functional dependencies, and frees the CEO from operational decisions."],
+  cco: ["CCO", "Chief Compliance Officer", "Owns regulatory adherence, ethical standards, and the compliance program. Ensures the organization can demonstrate it operates within the law \u2014 not just claim it."],
+  cqo: ["CQO", "Chief Quality Officer", "Owns the Quality Management System and the discipline of building products right, every time. Manages design controls, CAPA, audits, and supplier quality."],
+  cos: ["Chief of Staff", "Chief of Staff", "Owns CEO effectiveness and cross-functional alignment. Multiplies the CEO's impact by managing priorities, driving follow-through, and running projects that fall between roles."],
+  ciso: ["CSO/CISO", "Chief Security Officer", "Owns protection of organizational assets \u2014 data, systems, people, and reputation. In healthcare, a data breach is a regulatory event, legal liability, and trust crisis."],
+  chro: ["CHRO", "Chief People Officer", "Owns talent acquisition, organizational design, culture, and employee experience. Critical when specialized talent is scarce and the company is scaling faster than it can manage."],
+  clo: ["CLO", "Chief Legal Officer", "Owns legal protection, contracts, IP, and governance. Enables deals and product decisions by making them legally sound. Almost always outsourced before becoming internal."],
+  vp: ["VP", "Vice President (functional)", "Owns execution within a specific functional area. Translates C-suite strategy into departmental results. The timing varies \u2014 VP Quality may come early, VP Sales at market entry."],
+  cino: ["CINO", "Chief Innovation Officer", "Owns systematic discovery of new opportunities beyond the current product. Only relevant when the core business is established and adjacent exploration needs dedicated leadership."],
+};
+
+const ROLE_PRIORITIES = {
+  ceo: ["Define and articulate the vision and mission \u2014 why does this company exist?","Set the strategic direction \u2014 what are we doing, what are we not doing, and in what order?","Secure capital and resources \u2014 fundraise and manage investor relationships","Build the executive team \u2014 hire the right leaders and ensure they work together","Align the board, investors, and leadership team around the same strategic picture","Represent the company externally \u2014 partners, regulators, key customers, media","Make final calls on company-level trade-offs when leadership cannot resolve a conflict"],
+  cto: ["Define the technology strategy \u2014 align technical decisions with product and business goals","Make architecture decisions \u2014 tech stack, infrastructure, data architecture, scalability","Build, lead, and develop the engineering team","Ensure code quality and manage technical debt in a way that is auditable","Provide technical documentation for regulatory submissions \u2014 in medtech these are compliance artifacts","Manage technical risk \u2014 security, integration dependencies, obsolescence, vendor risk","Balance building for now vs. building for scale \u2014 pragmatic trade-offs"],
+  vp_ra: ["Define the regulatory pathway \u2014 classification, standards, submission route","Build and maintain the regulatory submission \u2014 technical file, evidence, quality documentation","Manage the relationship with regulatory bodies \u2014 pre-submissions, inquiries, reviews, approvals","Ensure design controls are followed \u2014 inputs, outputs, verification, validation, traceability","Monitor and interpret regulatory changes across jurisdictions","Support post-market obligations \u2014 adverse event reporting, surveillance, corrective actions","Advise leadership on regulatory risk \u2014 what is possible, required, and how long it takes"],
+  cpo: ["Define what the product is, who it serves, and why it wins","Understand the market, users, and clinical needs deeply and continuously","Build and prioritize the product roadmap \u2014 user value, business value, and regulatory requirements","Align cross-functional teams around product direction","Manage scope trade-offs \u2014 when timelines, resources, or requirements conflict","Define and track product success metrics","Ensure the product meets regulatory and compliance requirements from the start"],
+  cmedo: ["Provide clinical credibility and domain expertise across the organization","Ensure patient safety is a first-order priority in all decisions","Design the evidence and validation strategy \u2014 what proof is needed, for whom","Guide regulatory and clinical submissions with medical expertise","Engage key opinion leaders and the clinical community","Bridge clinical reality and product development \u2014 catch assumptions that don't hold","Educate stakeholders on clinical utility in language healthcare decision-makers trust"],
+  cscio: ["Define the scientific strategy and research direction","Design and oversee R&D programs from hypothesis through validation","Ensure scientific rigor, reproducibility, and defensible methodology","Manage intellectual property strategy \u2014 patents, filings, IP portfolio","Translate science into product and commercial value \u2014 make it usable, not just publishable","Build scientific partnerships \u2014 academic, research, clinical collaborators","Communicate the scientific vision to investors, regulators, and the board"],
+  cfo: ["Know and manage the cash position \u2014 how much, how fast, when does it run out","Build the financial model \u2014 projections, cost structure, unit economics, scenarios","Plan and execute capital raises \u2014 structure rounds, manage investor communications","Manage budgets and resource allocation across functions","Establish financial controls and reporting \u2014 accurate books, clean audits","Communicate the financial narrative \u2014 make the strategy investable","Model regulatory and milestone-driven economics \u2014 tie finances to certification timelines"],
+  cro: ["Define the go-to-market strategy \u2014 who buys, how, why, through what channels","Build the revenue model \u2014 pricing, packaging, forecasting, unit economics","Build and manage the commercial team \u2014 sales, marketing, partnerships, customer success","Own the pipeline \u2014 lead generation through close, know the numbers and gaps","Drive customer retention and expansion \u2014 renewals, upsells, advocacy","Align commercial activities with product and regulatory realities","Report on revenue health and trajectory to CEO and board"],
+  coo: ["Translate strategy into an operational plan with milestones, timelines, and accountability","Build repeatable, scalable processes \u2014 SOPs, documentation, change management","Allocate resources across functions based on strategic priorities","Establish performance metrics and reporting \u2014 make execution visible","Manage cross-functional dependencies \u2014 find and remove blockers between teams","Scale the organizational structure as the company grows","Free the CEO from operational decisions \u2014 handle the internal"],
+  cco: ["Map the regulatory landscape \u2014 every law, regulation, and standard that applies","Design and implement the compliance program \u2014 policies, controls, accountability","Conduct risk assessments and internal audits \u2014 find gaps before regulators do","Ensure staff training and awareness \u2014 documented, updated, tracked","Monitor regulatory changes and update the program before deadlines hit","Manage regulator relationships and external audits \u2014 be credible and prepared","Maintain the compliance evidence trail \u2014 if it is not documented, it did not happen"],
+  cqo: ["Build and maintain the QMS aligned with ISO 13485 and applicable standards","Own design controls \u2014 inputs, outputs, reviews, verification, validation, transfer","Manage CAPA processes \u2014 root causes, corrections, preventive measures, tracking","Oversee supplier and vendor quality \u2014 qualification, monitoring, compliance","Lead internal and external quality audits","Drive a culture of quality \u2014 make it how work gets done, not overhead","Manage post-market quality surveillance \u2014 complaints, trends, continuous improvement"],
+  cos: ["Know the CEO's real priorities \u2014 where they spend time vs. where they should","Ensure follow-through on leadership decisions \u2014 track commitments and deadlines","Drive cross-functional projects without a natural owner","Pressure-test the CEO's thinking \u2014 ask the hard questions before decisions go external","Keep the leadership team aligned and communicating as a team, not silos","Manage special projects \u2014 board prep, fundraising support, strategic initiatives","Flag bottlenecks and blind spots early \u2014 surface problems before they escalate"],
+  ciso: ["Map the security risk landscape \u2014 what needs protection, what threats exist, where exposure is","Define and enforce security policies that satisfy regulatory and contractual requirements","Ensure compliance with data protection regulations \u2014 HIPAA, PIPEDA, Law 25, GDPR","Build incident response and breach management \u2014 tested plans, clear notification obligations","Implement technical security controls \u2014 encryption, access management, monitoring","Drive security awareness across the organization \u2014 ongoing, not one-time","Report on security posture to leadership and regulators in business language"],
+  chro: ["Build the talent acquisition engine \u2014 sourcing, screening, closing specialized talent","Design organizational structure, roles, levels, and career paths","Own culture and employee experience \u2014 make it intentional, not accidental","Manage compensation, benefits, and equity structures","Build performance management systems \u2014 measurement, feedback, development","Ensure employment law compliance \u2014 labour standards, workplace safety, immigration","Support leadership development \u2014 help ICs become managers, managers become directors"],
+  clo: ["Manage corporate legal matters \u2014 governance, board structure, shareholder agreements","Own contracts and commercial agreements \u2014 including healthcare-specific clauses","Protect intellectual property \u2014 patents, trademarks, trade secrets, IP assignments","Ensure regulatory and privacy law compliance \u2014 legal analysis for CCO and VP RA","Manage litigation and dispute resolution \u2014 claims, threats, enforcement actions","Support capital raises and M&A \u2014 due diligence, term sheets, closing","Advise leadership on legal risk \u2014 find the path that lets the company do what it needs to do"],
+  vp: ["Own and deliver results for their function \u2014 this is job one","Translate company strategy into departmental plans and measurable objectives","Build and manage the team \u2014 hire, organize, lead, and be accountable for performance","Manage the function's budget and resources \u2014 spend wisely, flag shortfalls early","Report performance to their C-suite executive \u2014 clear, honest, no surprises","Develop talent and build bench strength \u2014 no single points of failure","Coordinate with peer VPs on cross-functional dependencies"],
+  cino: ["Define the innovation thesis \u2014 what are we exploring, why, and how does it connect to our future","Build a structured discovery process \u2014 repeatable methods for finding and testing opportunities","Manage the innovation portfolio \u2014 invest in winners, kill losers, balance time horizons","Secure resources and funding \u2014 protect the innovation budget from core operations","Build external partnerships \u2014 academic, startup, research, clinical","Foster a culture of experimentation \u2014 make it safe to test, learn, and fail","Measure and report on innovation outcomes \u2014 pipeline, validated opportunities, new revenue"],
+};
+
+const TASK_DATA = [
+  ["Define the company's vision and mission","ceo"],["Define the technology strategy and technical direction","cto"],
+  ["Set strategic direction \u2014 decide what to pursue and what to decline","ceo"],["Make architecture decisions \u2014 tech stack, infrastructure, data design","cto"],
+  ["Define the regulatory pathway and classification strategy","vp_ra"],["Define what the product is, who it serves, and why it wins","cpo"],
+  ["Secure capital and manage investor relationships","ceo"],["Provide clinical credibility and medical domain expertise","cmedo"],
+  ["Build, lead, and develop the engineering team","cto"],["Define the scientific strategy and research direction","cscio"],
+  ["Build and maintain regulatory submissions and technical files","vp_ra"],["Understand the market, users, and clinical needs deeply","cpo"],
+  ["Ensure patient safety is a first-order priority in all decisions","cmedo"],["Design and oversee R&D programs from hypothesis to validation","cscio"],
+  ["Manage relationships with regulatory bodies","vp_ra"],["Build and prioritize the product roadmap","cpo"],
+  ["Design the evidence and clinical validation strategy","cmedo"],["Ensure scientific rigor, reproducibility, and defensible methodology","cscio"],
+  ["Know and manage the cash position and runway","cfo"],["Define the go-to-market strategy","cro"],
+  ["Translate strategy into an operational plan with accountability","coo"],["Map every applicable law, regulation, and standard","cco"],
+  ["Build and maintain the Quality Management System","cqo"],["Build the financial model connecting strategy to financial reality","cfo"],
+  ["Build the revenue model \u2014 pricing, packaging, forecasting","cro"],["Build repeatable, scalable processes and SOPs","coo"],
+  ["Design and implement the compliance program","cco"],["Own design controls \u2014 inputs, outputs, verification, validation","cqo"],
+  ["Plan and execute capital raises","cfo"],["Build and manage the commercial team","cro"],
+  ["Allocate resources across functions based on priorities","coo"],["Conduct risk assessments and internal audits","cco"],
+  ["Manage corrective and preventive action (CAPA) processes","cqo"],["Know the CEO's real priorities and optimize their time","cos"],
+  ["Map the security risk landscape across the organization","ciso"],["Build the talent acquisition engine","chro"],
+  ["Manage corporate legal matters and governance","clo"],["Own and deliver results for a specific functional area","vp"],
+  ["Ensure follow-through on leadership team decisions","cos"],["Define and enforce security policies and standards","ciso"],
+  ["Design organizational structure, roles, and career paths","chro"],["Own contracts and commercial agreements","clo"],
+  ["Translate company strategy into departmental plans","vp"],["Drive cross-functional projects that have no natural owner","cos"],
+  ["Ensure compliance with data protection regulations","ciso"],["Own culture and employee experience","chro"],
+  ["Protect intellectual property \u2014 patents, trademarks, trade secrets","clo"],["Build and manage a functional team","vp"],
+  ["Define the innovation thesis for exploring new opportunities","cino"],["Build a structured process for discovering and testing new ideas","cino"],
+  ["Manage the innovation portfolio \u2014 invest in winners, kill losers","cino"],
+];
+
+const TASKS = TASK_DATA.map((t, i) => ({ id: i, text: t[0], role: t[1] }));
+
+const NEEDS = [
+  {id:"exist",label:"We need to exist",desc:"Someone must own the vision and someone must build the technology",roles:["ceo","cto"]},
+  {id:"path",label:"We need a path to market",desc:"Without a regulatory pathway, there is no product to sell",roles:["vp_ra"]},
+  {id:"right_thing",label:"We need to build the right thing",desc:"Clinical, regulatory, and market demands require dedicated product leadership",roles:["cpo"]},
+  {id:"trust",label:"We need clinicians to trust us",desc:"Clinical credibility must come from clinical expertise, not engineering",roles:["cmedo"]},
+  {id:"science",label:"We need our science to be defensible",desc:"The underlying methodology must survive regulatory and clinical scrutiny",roles:["cscio"]},
+  {id:"money",label:"We need money to survive",desc:"Capital strategy must align with regulatory milestones and certification timelines",roles:["cfo"]},
+  {id:"sell",label:"We need to sell",desc:"Revenue requires a commercial engine \u2014 strategy, pipeline, pricing, and team",roles:["cro"]},
+  {id:"machine",label:"We need the machine to run without heroics",desc:"Execution should depend on process, not individual effort",roles:["coo"]},
+  {id:"compliant",label:"We need to prove we are compliant",desc:"We must demonstrate \u2014 not just claim \u2014 we operate within the law",roles:["cco"]},
+  {id:"quality",label:"We need to build it right, every time",desc:"Consistent quality requires systems, not just good intentions",roles:["cqo"]},
+  {id:"bottleneck",label:"The CEO is becoming a bottleneck",desc:"The CEO can no longer be part of every decision \u2014 follow-through is slipping",roles:["cos"]},
+  {id:"data",label:"We need to protect patient data for real",desc:"Healthcare data carries strict legal protections and is a high-value attack target",roles:["ciso"]},
+  {id:"hiring",label:"We are hiring faster than we can manage",desc:"Culture, org design, and talent strategy need dedicated leadership",roles:["chro"]},
+  {id:"legal",label:"We need legal protection, not just advice",desc:"Contract volume, IP, and regulatory complexity outgrow external counsel",roles:["clo"]},
+  {id:"depth",label:"We need functional depth",desc:"Functions need their own senior leaders below the C-suite",roles:["vp"]},
+  {id:"next",label:"We need to find what is next",desc:"The core business is established \u2014 adjacent exploration needs its own leadership",roles:["cino"]},
+];
+
+const SIZES = ["1\u20135","6\u201315","16\u201330","31\u201350","50+"];
+
+function getSizeContext(size) {
+  if (size === "1\u20135") return "At this size, founders wear most hats. The question is which functions need dedicated people first.";
+  if (size === "6\u201315") return "At this size, the founding team is starting to specialize. Gaps between what\u2019s needed and what\u2019s covered become visible.";
+  if (size === "16\u201330") return "At this size, roles should be separating. Anyone still carrying 4+ roles is likely a bottleneck.";
+  if (size === "31\u201350") return "At this size, most core functions should have dedicated leadership. Gaps are now organizational risks, not growing pains.";
+  return "At this size, the full leadership structure should be in place. Remaining gaps are strategic choices \u2014 make them intentionally.";
+}
+
+function RoleCheck() {
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState("");
+  const [sel, setSel] = useState(new Set());
+  const [ranked, setRanked] = useState([]);
+  const [orgNeeds, setOrgNeeds] = useState(new Set());
+  const [expanded, setExpanded] = useState(new Set());
+
+  const toggleSel = (id) => setSel(prev => { const n = new Set(prev); n.has(id)?n.delete(id):n.add(id); return n; });
+  const addRank = (id) => { if (ranked.length<5&&!ranked.includes(id)) setRanked(prev=>[...prev,id]); };
+  const removeRank = (id) => setRanked(prev=>prev.filter(x=>x!==id));
+  const toggleNeed = (id) => setOrgNeeds(prev => { const n = new Set(prev); n.has(id)?n.delete(id):n.add(id); return n; });
+  const toggleExpand = (r) => setExpanded(prev => { const n = new Set(prev); n.has(r)?n.delete(r):n.add(r); return n; });
+
+  const results = useMemo(() => {
+    if (page !== 4) return null;
+    const roleTaskMap = {};
+    sel.forEach(id => { const r=TASKS[id].role; if(!roleTaskMap[r]) roleTaskMap[r]={selected:[],ranked:[]}; roleTaskMap[r].selected.push(id); });
+    ranked.forEach((id,i) => { const r=TASKS[id].role; if(roleTaskMap[r]) roleTaskMap[r].ranked.push({id,position:i+1}); });
+    const roleEntries = Object.entries(roleTaskMap).map(([r,data]) => {
+      const rankScore = data.ranked.reduce((s,item)=>s+(ranked.length+1-item.position),0);
+      return {role:r,...data,score:rankScore*3+data.selected.length};
+    }).sort((a,b)=>b.score-a.score);
+    const coveredRoles = new Set(roleEntries.map(e=>e.role));
+    const needsAnalysis = NEEDS.filter(n=>orgNeeds.has(n.id)).map(n=>({...n,gaps:n.roles.filter(r=>!coveredRoles.has(r)),covered:n.roles.filter(r=>coveredRoles.has(r))}));
+    return {roleEntries,needsAnalysis,coveredRoles};
+  }, [page,ranked,sel,orgNeeds]);
+
+  const Progress = () => <div className="progress">{[1,2,3,4].map(i=><div key={i} className={`dot${page>=i?' active':''}`}/>)}</div>;
+
+  const PriorityList = ({roleKey}) => {
+    const isOpen = expanded.has(roleKey);
+    const priorities = ROLE_PRIORITIES[roleKey];
+    if (!priorities) return null;
+    return <div>
+      <button className="expand-btn" onClick={()=>toggleExpand(roleKey)}>
+        <span className={`arrow${isOpen?' open':''}`}>{'\u25B8'}</span>
+        {isOpen?'Hide':'View'} full priority checklist ({priorities.length} items)
+      </button>
+      {isOpen && <div className="priority-list">{priorities.map((p,i)=><div key={i} className="priority-item"><span className="pnum">{i+1}.</span><span>{p}</span></div>)}</div>}
+    </div>;
+  };
+
+  if (page === 0) return <div className="wrap"><div className="fade-in">
+    <h1>The MedTech Role Check</h1>
+    <p className="sub">Discover what role you are actually playing — and what your organization still needs. Four quick steps. No sign-up. Just clarity.</p>
+    <h3>How big is your team?</h3>
+    <p className="sub" style={{marginBottom:12}}>This helps us contextualize your results.</p>
+    <div className="size-grid">{SIZES.map(s=><button key={s} className={`size-btn${size===s?' on':''}`} onClick={()=>setSize(s)}>{s} people</button>)}</div>
+    <div className="bar"><button className="btn" disabled={!size} onClick={()=>setPage(1)}>Start →</button></div>
+  </div></div>;
+
+  if (page === 1) return <div className="wrap"><Progress/><div className="fade-in">
+    <h2>What do you personally spend time on?</h2>
+    <p className="sub">Select everything that is part of your work. Do not overthink it — if it touches your week, select it.</p>
+    <p className="count">{sel.size} selected</p>
+    <div className="grid">{TASKS.map(t=><div key={t.id} className={`card${sel.has(t.id)?' on':''}`} onClick={()=>toggleSel(t.id)}>{t.text}</div>)}</div>
+    <div className="bar">
+      <button className="btn ghost" onClick={()=>setPage(0)}>← Back</button>
+      <button className="btn" disabled={sel.size<3} onClick={()=>{setRanked([]);setPage(2);}}>Next — Rank your priorities →</button>
+    </div>
+  </div></div>;
+
+  if (page === 2) {
+    const available = TASKS.filter(t=>sel.has(t.id)&&!ranked.includes(t.id));
+    return <div className="wrap"><Progress/><div className="fade-in">
+      <h2>What are your top priorities?</h2>
+      <p className="sub">Click tasks in the order of your priorities. First click is your #1. Pick between 3 and 5.</p>
+      {ranked.length>0 && <div style={{marginBottom:20}}>
+        <h3 style={{marginBottom:8}}>Your ranked priorities</h3>
+        {ranked.map((id,i)=><div key={id} className="pill"><span className="num">{i+1}</span><span style={{flex:1}}>{TASKS[id].text}</span><span className="x" onClick={()=>removeRank(id)}>{'\u2715'}</span></div>)}
+      </div>}
+      {ranked.length<5 && available.length>0 && <div>
+        <h3 style={{marginBottom:8,color:'var(--muted)'}}>{ranked.length===0?'Click to add to your ranked list':`Add more (${ranked.length}/5)`}</h3>
+        <div className="grid">{available.map(t=><div key={t.id} className="card" onClick={()=>addRank(t.id)}>{t.text}</div>)}</div>
+      </div>}
+      <div className="bar">
+        <button className="btn ghost" onClick={()=>setPage(1)}>← Back</button>
+        <button className="btn" disabled={ranked.length<3} onClick={()=>setPage(3)}>Next — Organization needs →</button>
+      </div>
+    </div></div>;
+  }
+
+  if (page === 3) return <div className="wrap"><Progress/><div className="fade-in">
+    <h2>What does your organization need right now?</h2>
+    <p className="sub">Select all that apply. There is no limit — organizations have many needs simultaneously.</p>
+    <p className="count">{orgNeeds.size} selected</p>
+    {NEEDS.map(n=><div key={n.id} className={`need-card${orgNeeds.has(n.id)?' on':''}`} onClick={()=>toggleNeed(n.id)}><div className="label">{n.label}</div><div className="desc">{n.desc}</div></div>)}
+    <div className="bar">
+      <button className="btn ghost" onClick={()=>setPage(2)}>← Back</button>
+      <button className="btn" disabled={orgNeeds.size<1} onClick={()=>{setExpanded(new Set());setPage(4);}}>See results →</button>
+    </div>
+  </div></div>;
+
+  if (page === 4 && results) {
+    const {roleEntries,needsAnalysis,coveredRoles} = results;
+    const allNeededRoles = new Set();
+    needsAnalysis.forEach(n=>n.roles.forEach(r=>allNeededRoles.add(r)));
+    const gapRoles = [...allNeededRoles].filter(r=>!coveredRoles.has(r));
+
+    return <div className="wrap"><div className="fade-in">
+      <h1>Your Role Check Results</h1>
+      <div className="context-box">{getSizeContext(size)}</div>
+
+      <div className="result-section">
+        <h2>You are carrying {roleEntries.length} role{roleEntries.length!==1?'s':''}</h2>
+        <p className="sub">Based on the work you selected and how you prioritized it. Roles are ordered by how much of your energy they absorb — ranked priorities weigh more than tasks you simply touch.</p>
+        {roleEntries.map((entry,idx)=>{
+          const r=entry.role, roleInfo=ROLES[r];
+          const rankedIds=new Set(entry.ranked.map(x=>x.id));
+          const unrankedTasks=entry.selected.filter(id=>!rankedIds.has(id));
+          return <div key={r} className="role-card">
+            <div style={{display:'flex',alignItems:'baseline',gap:10}}>
+              <span style={{color:'var(--accent)',fontWeight:800,fontSize:14,flexShrink:0}}>#{idx+1}</span>
+              <div className="name">{roleInfo[0]} — {roleInfo[1]}</div>
+            </div>
+            <div className="rdesc">{roleInfo[2]}</div>
+            {entry.ranked.length>0 && <div className="tasks" style={{marginTop:10}}>
+              <div style={{fontSize:12,fontWeight:700,color:'var(--accent)',textTransform:'uppercase',letterSpacing:'0.5px',marginBottom:6}}>Your ranked priorities</div>
+              {entry.ranked.map(item=><div key={item.id} className="task-item"><span style={{color:'var(--accent)',fontWeight:700,fontSize:12,minWidth:18}}>{item.position}.</span>{TASKS[item.id].text}</div>)}
+            </div>}
+            {unrankedTasks.length>0 && <div className="tasks" style={{marginTop:entry.ranked.length>0?8:10}}>
+              <div style={{fontSize:12,fontWeight:700,color:'var(--muted)',textTransform:'uppercase',letterSpacing:'0.5px',marginBottom:6}}>Also doing</div>
+              {unrankedTasks.map(id=><div key={id} className="task-item" style={{color:'var(--muted)'}}>{TASKS[id].text}</div>)}
+            </div>}
+            <PriorityList roleKey={r}/>
+          </div>;
+        })}
+      </div>
+
+      <div className="divider"/>
+
+      <div className="result-section">
+        <h2>Your Organization's Needs</h2>
+        <p className="sub">Based on the needs you identified and the work you selected.</p>
+        {needsAnalysis.filter(n=>n.gaps.length===0).length>0 && <div style={{marginBottom:20}}>
+          <span className="tag covered">Covered by your work</span>
+          {needsAnalysis.filter(n=>n.gaps.length===0).map(n=><div key={n.id} className="need-result"><div className="nlabel">{n.label}</div><div className="nroles" style={{color:'var(--green)'}}>You are doing work that maps to: {n.roles.map(r=>ROLES[r][0]).join(', ')}</div></div>)}
+        </div>}
+        {needsAnalysis.filter(n=>n.gaps.length>0).length>0 && <div style={{marginBottom:20}}>
+          <span className="tag gap">Gaps — needs without coverage</span>
+          <p className="sub" style={{marginBottom:12}}>You said your organization needs these — but none of the work you selected maps to the role that owns them. Who covers this?</p>
+          {needsAnalysis.filter(n=>n.gaps.length>0).map(n=><div key={n.id} className="need-result" style={{borderColor:'var(--red-b)'}}><div className="nlabel">{n.label}</div><div className="nroles"><span style={{color:'var(--red)'}}>No one is covering: {n.gaps.map(r=>ROLES[r][0]).join(', ')}</span>{n.covered.length>0&&<span style={{color:'var(--green)',marginLeft:8}}>(Partially covered by: {n.covered.map(r=>ROLES[r][0]).join(', ')})</span>}</div></div>)}
+        </div>}
+      </div>
+
+      {gapRoles.length>0 && <><div className="divider"/><div className="result-section">
+        <h2>Roles to Consider</h2>
+        <p className="sub">These roles emerged from your organization's unmet needs. They do not all need to be full-time hires — some can start as fractional, advisory, or part-time. The question is who owns the function.</p>
+        {gapRoles.map(r=><div key={r} className="role-card gap-card"><div className="name" style={{color:'var(--red)'}}>{ROLES[r][0]} — {ROLES[r][1]}</div><div className="rdesc">{ROLES[r][2]}</div><PriorityList roleKey={r}/></div>)}
+      </div></>}
+
+      <div className="divider"/>
+      <div className="context-box" style={{borderColor:'var(--accent-b)'}}>
+        <strong style={{color:'var(--accent)'}}>What to do with this</strong><br/><br/>
+        <strong>If you are carrying 3+ roles:</strong> Identify which one is your highest leverage and start planning how to hand off the others — through hires, fractional support, or delegation.<br/><br/>
+        <strong>If you have gaps:</strong> These are functions your organization needs that nobody owns. Each gap is a risk. Prioritize by which gap is most likely to block your next milestone.
+      </div>
+      <div className="bar"><button className="btn ghost" onClick={()=>{setPage(0);setSel(new Set());setRanked([]);setOrgNeeds(new Set());setSize("");setExpanded(new Set());}}>Start over</button></div>
+    </div></div>;
+  }
+
+  return null;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<RoleCheck/>);
+</script>
+</body>
+</html>
